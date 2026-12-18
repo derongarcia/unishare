@@ -36,4 +36,9 @@
             </div>
         </div>
     </div>
+
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="btn btn-outline-danger w-100">Logout</button>
+    </form>
 </aside>
