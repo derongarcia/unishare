@@ -39,7 +39,11 @@ new #[Layout('components.layouts.auth')] class extends Component {
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $default = Auth::user()->isAdmin()
+        ? route('admin.dashboard', absolute: false)
+        : route('dashboard', absolute: false);
+
+    $this->redirectIntended(default: $default, navigate: false);
     }
 
     /**
