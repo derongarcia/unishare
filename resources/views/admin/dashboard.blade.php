@@ -1,17 +1,28 @@
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin · UniShare</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-</head>
-<body class="p-4">
-    <h1 class="h3">Admin Dashboard</h1>
-    <p>Halo, {{ auth()->user()->name }} (role: {{ auth()->user()->role }})</p>
+@extends('layouts.admin')
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-    </form>
-</body>
-</html>
+@section('title', 'Dashboard')
+
+@section('content')
+    <h1 class="h4 mb-1">Admin Dashboard</h1>
+    <p class="text-muted mb-4">Halo, {{ auth()->user()->name }}. Ini ringkasan platform UniShare.</p>
+
+    @php
+        $stats = [
+            ['label' => 'Total Users',       'value' => '—'],
+            ['label' => 'Skills',            'value' => '—'],
+            ['label' => 'Items',             'value' => '—'],
+            ['label' => 'Peminjaman Aktif',  'value' => '—'],
+        ];
+    @endphp
+
+    <div class="row g-3">
+        @foreach ($stats as $stat)
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-label">{{ $stat['label'] }}</div>
+                    <div class="admin-stat-value">{{ $stat['value'] }}</div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+@endsection
