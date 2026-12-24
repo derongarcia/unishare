@@ -16,14 +16,45 @@
                 </p>
             </div>
 
-            <div class="flex-shrink-0">
-                <a href="{{route('skills.add')}}" class="btn btn-add px-4 py-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('skills.add') }}" class="btn btn-add px-4 py-3">
                     + Add Your Skill
+                </a>
+
+                <a href="{{ route('skills.requests') }}" class="btn btn-outline-success px-4 py-3">
+                    Incoming Requests
+                </a>
+
+                <a href="{{ route('skills.sessions') }}" class="btn btn-outline-success px-4 py-3">
+                    My Sessions
                 </a>
             </div>
         </header>
 
         <main>
+            {{-- notif --}}
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    @foreach ($errors->all() as $error)
+                        <p class="mb-0">{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <section class="mb-5" aria-label="Search and filter skills">
                 <form action="{{ route('skills.index') }}" method="GET" class="row g-3 search-form">
                     <div class="col-12 col-md-6 col-lg-7">
@@ -45,18 +76,19 @@
                         <label for="skill-filter" class="visually-hidden">
                             Filter by skill
                         </label>
-
+                        
+                        {{-- filter kategori --}}
                         <select id="skill-filter" name="skill" class="form-select form-select-lg">
-                            <option value="">All Skills</option>
-                            <option value="uiux">
-                                UI/UX Design
-                            </option>
-                            <option value="python">
-                                Python
-                            </option>
-                            <option value="photography">
-                                Photography
-                            </option>
+                            <option value="">All Categories</option>
+                            <option value="programming" {{ request('skill') == 'programming' ? 'selected' : '' }}>Programming</option>
+                            <option value="design" {{ request('skill') == 'design' ? 'selected' : '' }}>Design</option>
+                            <option value="data" {{ request('skill') == 'data' ? 'selected' : '' }}>Data</option>
+                            <option value="communication" {{ request('skill') == 'communication' ? 'selected' : '' }}>Communication</option>
+                            <option value="business" {{ request('skill') == 'business' ? 'selected' : '' }}>Business</option>
+                            <option value="content" {{ request('skill') == 'content' ? 'selected' : '' }}>Content</option>
+                            <option value="finance" {{ request('skill') == 'finance' ? 'selected' : '' }}>Finance</option>
+                            <option value="practical" {{ request('skill') == 'practical' ? 'selected' : '' }}>Practical</option>
+                            <option value="lifestyle" {{ request('skill') == 'lifestyle' ? 'selected' : '' }}>Lifestyle</option>
                         </select>
                     </div>
 
@@ -66,10 +98,10 @@
                         </label>
 
                         <select id="skill-sort" name="sort" class="form-select form-select-lg">
-                            <option value="match">
+                            <option value="match" {{ request('sort', 'match') == 'match' ? 'selected' : '' }}>
                                 Best Match
                             </option>
-                            <option value="newest">
+                            <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>
                                 Newest
                             </option>
                         </select>
@@ -88,95 +120,79 @@
                 </header>
 
                 @php
-                    $students = [
-                        [
-                            'initials' => 'AP',
-                            'name' => 'Alya Putri',
-                            'teach' => 'UI/UX Design',
-                            'learn' => 'Python',
-                            'match' => 92,
-                            'avatar' => 'avatar-green',
-                        ],
-                        [
-                            'initials' => 'RP',
-                            'name' => 'Raka Pratama',
-                            'teach' => 'Python',
-                            'learn' => 'Public Speaking',
-                            'match' => 87,
-                            'avatar' => 'avatar-yellow',
-                        ],
-                        [
-                            'initials' => 'NS',
-                            'name' => 'Nadia Salsabila',
-                            'teach' => 'Photography',
-                            'learn' => 'Video Editing',
-                            'match' => 81,
-                            'avatar' => 'avatar-green',
-                        ],
-                    ];
+                    
                 @endphp
 
                 <div class="d-flex flex-column gap-3 student-list">
                     @foreach ($students as $student)
-                        <article class="card border-0 shadow-sm rounded-4 student-card">
-                            <div class="card-body p-3 p-lg-4">
-                                <div class="row align-items-center g-4">
-                                    <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="student-avatar {{ $student['avatar'] }}" aria-hidden="true">
-                                                {{ $student['initials'] }}
-                                            </div>
+                        @forelse ($students as $student)
+                            <article class="card border-0 shadow-sm rounded-4 student-card">
+                                <div class="card-body p-3 p-lg-4">
+                                    <div class="row align-items-center g-4">
 
-                                            <div>
-                                                <h3 class="h6 fw-bold mb-1">
-                                                    {{ $student['name'] }}
-                                                </h3>
-                                                <p class="text-secondary small mb-0">
-                                                    Can Share
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
+                                        <div class="col-12 col-md-6 col-lg-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="student-avatar avatar-green" aria-hidden="true">
+                                                    {{ strtoupper(substr($student->user->name ?? 'U', 0, 2)) }}
+                                                </div>
 
-                                    <div class="col-12 col-md-6 col-lg-4">
-                                        <div class="d-flex flex-wrap align-items-center gap-3">
-                                            <span class="badge rounded-2 skill-teach px-3 py-2">
-                                                {{ $student['teach'] }}
-                                            </span>
-
-                                            <span class="text-secondary small">
-                                                Looking For
-                                            </span>
-
-                                            <span class="badge rounded-2 skill-learn px-3 py-2">
-                                                {{ $student['learn'] }}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12 col-lg-4">
-                                        <div class="d-flex flex-column flex-sm-row justify-content-lg-end align-items-sm-center gap-4">
-                                            <p class="text-success fw-semibold small mb-0">
-                                                <data value="{{ $student['match'] }}">
-                                                    {{ $student['match'] }}%
-                                                </data>
-                                                Match
-                                            </p>
-
-                                            <div class="d-flex gap-2">
-                                                <a href="#" class="btn btn-outline-success btn-sm px-3 py-2">
-                                                    View Profile
-                                                </a>
-
-                                                <a href="{{ route('skills.exchange') }}" class="btn btn-success btn-sm px-3 py-2">
-                                                    Request
-                                                </a>
+                                                <div>
+                                                    <h3 class="h6 fw-bold mb-1">
+                                                        {{ $student->user->name ?? 'Unknown User' }}
+                                                    </h3>
+                                                    <p class="text-secondary small mb-0">
+                                                        Can Share
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
+
+                                        <div class="col-12 col-md-6 col-lg-4">
+                                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                                <span class="badge rounded-2 skill-teach px-3 py-2">
+                                                    {{ $student->skill_name }}
+                                                </span>
+
+                                                <span class="text-secondary small">
+                                                    Looking For
+                                                </span>
+
+                                                <span class="badge rounded-2 skill-learn px-3 py-2">
+                                                    {{ $student->skill_to_learn ?: 'Not specified' }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-4">
+                                            <div class="d-flex flex-column flex-sm-row justify-content-lg-end align-items-sm-center gap-4">
+
+                                                <span class="text-secondary small">
+                                                    {{ ucfirst($student->experience_level) }}
+                                                </span>
+
+                                                <div class="d-flex gap-2">
+                                                    <form action="{{ route('skills.request', $student->id) }}" method="POST">
+                                                        @csrf
+
+                                                        <button type="submit" class="btn btn-success btn-sm px-3 py-2">
+                                                            Request
+                                                        </button>
+                                                    </form>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
+                            </article>
+                        @empty
+                            <div class="text-center py-5">
+                                <p class="text-secondary mb-0">
+                                    No skills found. Try another search or add your own skill!
+                                </p>
                             </div>
-                        </article>
+                        @endforelse
                     @endforeach
                 </div>
             </section>
@@ -191,36 +207,72 @@
                 <div class="card border-0 shadow-sm rounded-4">
                     <div class="card-body p-3 p-lg-4">
                         <dl class="row g-4 mb-0">
+
                             <div class="col-12 col-lg-6">
                                 <dt class="text-secondary small fw-normal mb-2">
                                     Skills you offer
                                 </dt>
-                                <dd class="mb-0 d-flex flex-wrap gap-2">
-                                    <span class="badge rounded-2 skill-teach">
-                                        Python
-                                    </span>
-                                    <span class="badge rounded-2 skill-teach">
-                                        HTML/CSS
-                                    </span>
-                                    <span class="badge rounded-2 skill-teach">
-                                        Figma
-                                    </span>
+
+                                <dd class="mb-0 d-flex flex-column gap-2">
+                                    @forelse ($mySkills as $skill)
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border rounded-3 p-3 bg-light">
+
+                                            <span class="badge rounded-2 skill-teach px-3 py-2">
+                                                {{ $skill->skill_name }}
+                                            </span>
+
+                                            <div class="d-flex gap-2">
+                                                <a href="{{ route('skills.edit', $skill->id) }}"
+                                                class="btn btn-outline-primary btn-sm px-3">
+                                                    Edit
+                                                </a>
+
+                                                <form action="{{ url('/skills/' . $skill->id) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Are you sure you want to delete this skill?')">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                        </div>
+                                    @empty
+                                        <span class="text-secondary small">
+                                            You haven't added any skills yet.
+                                        </span>
+                                    @endforelse
                                 </dd>
+
                             </div>
 
                             <div class="col-12 col-lg-6">
                                 <dt class="text-secondary small fw-normal mb-2">
                                     Skills you want to learn
                                 </dt>
-                                <dd class="mb-0 d-flex flex-wrap gap-2">
-                                    <span class="badge rounded-2 skill-learn">
-                                        UI/UX
-                                    </span>
-                                    <span class="badge rounded-2 skill-learn">
-                                        Public Speaking
-                                    </span>
+
+
+                                <dd class="mb-0 d-flex flex-column gap-2">
+                                    @forelse ($mySkills->whereNotNull('skill_to_learn')->where('skill_to_learn', '!=', '') as $skill)
+                                        <div class="d-flex align-items-center border rounded-3 p-3 bg-light">
+                                            <span class="badge rounded-2 skill-learn px-3 py-2">
+                                                {{ $skill->skill_to_learn }}
+                                            </span>
+                                        </div>
+                                    @empty
+                                        <div class="border rounded-3 p-3 bg-light">
+                                            <span class="text-secondary small">
+                                                No learning goals added yet.
+                                            </span>
+                                        </div>
+                                    @endforelse
                                 </dd>
+
                             </div>
+
                         </dl>
                     </div>
                 </div>

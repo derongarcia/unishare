@@ -15,10 +15,28 @@
             </p>
         </header>
 
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <main>
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-lg-5">
-                    <form class="row g-3">
+                    <form action="{{ route('skills.store') }}" method="POST" class="row g-3">
+                        @csrf
+
+                        @if ($errors->any())
+                            <div class="col-12 alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div class="col-12 col-md-6">
                             <label for="inputSkill" class="form-label fw-semibold">
                                 Skill Name
@@ -30,6 +48,8 @@
                                 id="inputSkill"
                                 class="form-control"
                                 placeholder="e.g. Python Programming"
+                                value="{{ old('skill_name') }}"
+                                required
                             >
                         </div>
 
@@ -38,7 +58,7 @@
                                 Category
                             </label>
 
-                            <select name="category" id="inputCategory" class="form-select">
+                            <select name="category" id="inputCategory" class="form-select" required>
                                 <option value="">Choose a category</option>
                                 <option value="programming">
                                     Programming &amp; Technology
@@ -75,7 +95,7 @@
                                 Experience Level
                             </label>
 
-                            <select name="experience_level" id="inputExperience" class="form-select">
+                            <select name="experience_level" id="inputExperience" class="form-select" required>
                                 <option value="">Choose your level</option>
                                 <option value="beginner">
                                     Beginner
