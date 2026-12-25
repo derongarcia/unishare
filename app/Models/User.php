@@ -76,4 +76,7 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasMany(SkillReview::class, 'reviewee_id');
     }
 
+    public function isAdmin():bool{
+        return $this->role === 'admin';
+    }
 }

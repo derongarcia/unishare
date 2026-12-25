@@ -10,7 +10,9 @@
         ['key' => 'settings',     'label' => 'Settings',       'route' => 'settings.profile'],
     ];
 
-    $userName = auth()->user()?->name ?? 'User';
+    $user = auth()->user();
+    $userName = $user?->name ?? 'user';
+    $roleLabel = $user?->isAdmin() ? 'Admin' : 'Student'; 
 @endphp
 
 <aside class="sidebar">
@@ -32,8 +34,15 @@
             <span class="sidebar-avatar">{{ strtoupper(substr($userName, 0, 1)) }}</span>
             <div>
                 <div class="sidebar-user-name">{{ $userName }}</div>
-                <div class="sidebar-user-role">Student</div>
+                <div class="sidebar-user-role">{{ $roleLabel }}</div>
             </div>
         </div>
     </div>
+    @if ($user?->isAdmin())
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-primary w-100 mb-2">Admin Panel</a>
+    @endif
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="btn btn-outline-danger w-100">Logout</button>
+    </form>
 </aside>
