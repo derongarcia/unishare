@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\ExchangeRequestController;
+use App\Http\Controllers\SkillController;
+use App\Http\Controllers\SkillReviewController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -8,12 +11,35 @@ Route::redirect('/', '/login')->name('home');
 Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'user.dashboard')->name('dashboard');
 
-    Route::view('skills', 'user.skills.index')->name('skills.index');
-    Route::view('skills/exchange', 'user.skills.exchange')->name('skills.exchange');
+    // ===== Skill Swap =====
+    Route::get('skills', [SkillController::class, 'index'])->name('skills.index');
+    Route::post('skills', [SkillController::class, 'store'])->name('skills.store');
     Route::view('skills/add', 'user.skills.add')->name('skills.add');
+    Route::view('skills/exchange', 'user.skills.exchange')->name('skills.exchange');
+    Route::get('skills/requests', [ExchangeRequestController::class, 'index'])->name('skills.requests');
+    Route::get('skills/sessions', [ExchangeRequestController::class, 'sessions'])->name('skills.sessions');
+    Route::get('skills/{skill}/edit', [SkillController::class, 'edit'])->name('skills.edit');
+    Route::put('skills/{skill}', [SkillController::class, 'update'])->name('skills.update');
+    Route::delete('skills/{skill}', [SkillController::class, 'destroy'])->name('skills.destroy');
+    Route::post('skills/{skill}/request', [ExchangeRequestController::class, 'store'])->name('skills.request');
 
+    Route::patch('exchange-requests/{exchangeRequest}', [ExchangeRequestController::class, 'updateStatus'])->name('exchange-requests.update');
+    Route::post('exchange-requests/{exchangeRequest}/schedule', [ExchangeRequestController::class, 'schedule'])->name('exchange-requests.schedule');
+    Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
+    Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
+
+    // ===== Lainnya =====
     Route::view('borrowing', 'user.borrowing.index')->name('borrowing.index');
-    Route::view('profile', 'user.profile.index')->name('profile');
+
+    Route::get('profile', function () {
+        $user = auth()->user();
+
+        $reviews       = $user->receivedReviews()->with('reviewer')->latest()->get();
+        $averageRating = $user->receivedReviews()->avg('rating');
+        $totalReviews  = $user->receivedReviews()->count();
+
+        return view('user.profile.index', compact('user', 'reviews', 'averageRating', 'totalReviews'));
+    })->name('profile');
 
     Route::view('transactions', 'user.transactions.index')->name('transactions.index');
     Route::get('transactions/{id}', function (int $id) {
@@ -27,8 +53,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])
-    ->prefix('admin')       
-    ->name('admin.')       
+    ->prefix('admin')
+    ->name('admin.')
     ->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
     });

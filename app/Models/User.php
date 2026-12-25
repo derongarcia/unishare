@@ -8,6 +8,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class User extends Authenticatable // implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -56,6 +58,22 @@ class User extends Authenticatable // implements MustVerifyEmail
             ->explode(' ')
             ->map(fn (string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
+    }
+
+    public function skills(): HasMany{
+        return $this->hasMany(Skill::class);
+    }
+
+    public function exchangeRequests() {
+        return $this->hasMany(ExchangeRequest::class, 'requester_id');
+    }
+
+    public function givenReviews(): HasMany {
+        return $this->hasMany(SkillReview::class, 'reviewer_id');
+    }
+
+    public function receivedReviews(): HasMany {
+        return $this->hasMany(SkillReview::class, 'reviewee_id');
     }
 
     public function isAdmin():bool{
