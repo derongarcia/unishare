@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\ExchangeRequestController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SkillReviewController;
@@ -29,15 +30,18 @@ Route::middleware(['auth'])->group(function () {
     Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
     Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
 
-    // ===== Lainnya =====
-    Route::view('borrowing', 'user.borrowing.index')->name('borrowing.index');
+    // ===== Borrowing =====
+    Route::get('borrowing', [BorrowingController::class, 'index'])->name('borrowing.index');
+    Route::get('borrowing/create', [BorrowingController::class, 'create'])->name('borrowing.create');
+    Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
+    Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
 
     //===== Profile =====
     Route::get('profile', [ProfileController::class, 'show'])->name('profile');
     Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    Route::get('profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('users/{user}', [ProfileController::class, 'show'])->name('users.show');
 
     Route::redirect('settings', 'profile/edit');
 
