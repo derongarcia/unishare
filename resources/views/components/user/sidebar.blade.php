@@ -7,7 +7,7 @@
         ['key' => 'borrowing',    'label' => 'Borrowing',      'route' => 'borrowing.index'],
         ['key' => 'transactions', 'label' => 'Transactions',   'route' => 'transactions.index'],
         ['key' => 'profile',      'label' => 'Profile',        'route' => 'profile'],
-        ['key' => 'settings',     'label' => 'Settings',       'route' => 'settings.profile'],
+        ['key' => 'settings',     'label' => 'Settings',       'route' => 'profile.edit'],
     ];
 
     $user = auth()->user();

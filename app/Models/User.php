@@ -4,9 +4,11 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -78,5 +80,9 @@ class User extends Authenticatable // implements MustVerifyEmail
 
     public function isAdmin():bool{
         return $this->role === 'admin';
+    }
+
+    public function profile():HasOne{
+        return $this->hasOne(Profile::class);
     }
 }

@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\ExchangeRequestController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SkillReviewController;
-use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -35,22 +36,20 @@ Route::middleware(['auth'])->group(function () {
     Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
     Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
 
-    Route::get('profile', function () {
-        $user = auth()->user();
+    //===== Profile =====
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile');
+    Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('users/{user}', [ProfileController::class, 'show'])->name('users.show');
 
-        $reviews       = $user->receivedReviews()->with('reviewer')->latest()->get();
-        $averageRating = $user->receivedReviews()->avg('rating');
-        $totalReviews  = $user->receivedReviews()->count();
-
-        return view('user.profile.index', compact('user', 'reviews', 'averageRating', 'totalReviews'));
-    })->name('profile');
+    Route::redirect('settings', 'profile/edit');
 
     Route::view('transactions', 'user.transactions.index')->name('transactions.index');
     Route::get('transactions/{id}', function (int $id) {
         return view('user.transactions.show', ['id' => $id]);
     })->whereNumber('id')->name('transactions.show');
 
-    Route::redirect('settings', 'settings/profile');
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
