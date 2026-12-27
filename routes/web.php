@@ -3,6 +3,7 @@
 use App\Http\Controllers\ExchangeRequestController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SkillReviewController;
+use App\Http\Controllers\BorrowingController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -28,8 +29,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
     Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
 
-    // ===== Lainnya =====
-    Route::view('borrowing', 'user.borrowing.index')->name('borrowing.index');
+    // ===== Borrowing =====
+    Route::get('borrowing', [BorrowingController::class, 'index'])->name('borrowing.index');
+    Route::get('borrowing/create', [BorrowingController::class, 'create'])->name('borrowing.create');
+    Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
+    Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
 
     Route::get('profile', function () {
         $user = auth()->user();
