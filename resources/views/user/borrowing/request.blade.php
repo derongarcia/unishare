@@ -1,80 +1,85 @@
-<x-layouts.user title="Borrow Request" active="borrowing">
+<x-layouts.user title="Submit Borrowing Request" active="borrowing">
     @push('styles')
-    @vite('resources/css/pages/borrowing.css')
+        @vite('resources/css/pages/borrowing.css')
     @endpush
 
-    <div class="borrow-request-page">
+    <div class="borrow-submit-page">
 
-        <a href="{{ route('borrowing.index') }}"
-                class="borrowing-back-button">
-                Back to Item List
+        <a href="{{ route('borrowing.show', $id) }}" class="borrowing-back-button">
+            Back to Item Details
         </a>
 
-        <div class="borrow-request-header">
-            <h1>Borrow Request</h1>
-            <p>Review the borrowing request and decide whether to accept or reject it.</p>
+        <div class="borrow-submit-header">
+            <h1>Submit Borrowing Request</h1>
+            <p>Review your borrowing details before submitting your request.</p>
         </div>
 
-        <div class="borrow-request-summary">
-            <div class="borrow-request-user">
-                <div class="borrow-request-avatar">
-                    {{ strtoupper(substr($borrowRequest['user'], 0, 1)) }}
-                </div>
+        <form action="{{ route('borrowing.submit', $id) }}" method="POST" class="borrow-submit-form">
+            @csrf
 
-                <div>
-                    <h2>{{ $borrowRequest['user'] }}</h2>
-                    <p>Requested to borrow {{ $borrowRequest['item'] }}</p>
-                </div>
-            </div>
+            <section class="borrow-submit-card">
+                <h2>Item Information</h2>
 
-            <div class="borrow-request-status">
-                <span>{{ $borrowRequest['status'] }}</span>
-                <small>Requested on {{ $borrowRequest['requested_at'] }}</small>
-            </div>
-        </div>
-
-        <div class="borrow-request-grid">
-            <div class="request-details-card">
-                <h2>Request Details</h2>
-
-                <div class="request-detail-row">
+                <div class="borrow-submit-row">
                     <span>Item</span>
-                    <strong>{{ $borrowRequest['item'] }}</strong>
+                    <strong>{{ $item['name'] }}</strong>
                 </div>
 
-                <div class="request-detail-row">
-                    <span>Borrow Period</span>
-                    <strong>{{ $borrowRequest['borrow_period'] }}</strong>
+                <div class="borrow-submit-row">
+                    <span>Owner</span>
+                    <strong>{{ $item['owner'] }}</strong>
                 </div>
 
-                <div class="request-detail-row">
-                    <span>Item Price</span>
-                    <strong>{{ $borrowRequest['item_price'] }}</strong>
+                <div class="borrow-submit-row">
+                    <span>Rental Price</span>
+                    <strong>{{ $item['price'] }} / day</strong>
                 </div>
 
-                <div class="request-detail-row">
+                <div class="borrow-submit-row">
                     <span>Deposit</span>
-                    <strong>{{ $borrowRequest['deposit'] }}</strong>
+                    <strong>{{ $item['deposit'] }}</strong>
+                </div>
+            </section>
+
+            <section class="borrow-submit-card borrow-period-card">
+                <h2>Borrowing Period</h2>
+
+                <div class="borrow-submit-date-grid">
+                    <div class="borrow-submit-field">
+                        <label for="borrow_start">Start Date</label>
+                        <input
+                            type="date"
+                            id="borrow_start"
+                            name="borrow_start"
+                            min="{{ date('Y-m-d') }}"
+                            value="{{ old('borrow_start') }}"
+                            required
+                        >
+                        @error('borrow_start')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="borrow-submit-field">
+                        <label for="borrow_end">End Date</label>
+                        <input
+                            type="date"
+                            id="borrow_end"
+                            name="borrow_end"
+                            min="{{ date('Y-m-d') }}"
+                            value="{{ old('borrow_end') }}"
+                            required
+                        >
+                        @error('borrow_end')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
                 </div>
 
-                <div class="request-detail-total">
-                    <span>Total Estimate</span>
-                    <strong>{{ $borrowRequest['total_estimate'] }}</strong>
-                </div>
-            </div>
-
-            <div class="request-decision-card">
-                <h2>Decision</h2>
-                <p>Choose how you want to respond to this borrowing request.</p>
-
-                <button type="button" class="request-accept-button">
-                    Accept Request
+                <button type="submit" class="borrow-submit-button">
+                    Submit Borrowing Request
                 </button>
-
-                <button type="button" class="request-reject-button">
-                    Reject Request
-                </button>
-            </div>
-        </div>
+            </section>
+        </form>
     </div>
 </x-layouts.user>

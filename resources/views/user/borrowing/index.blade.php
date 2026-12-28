@@ -172,19 +172,19 @@
                     <section class="card borrowing-active-card">
                         <div class="card-body">
                             <h2 class="h6 fw-bold mb-1">
-                                My Active Borrowing
+                                My Borrowing Requests
                             </h2>
 
                             <p class="text-body-secondary small mb-2">
-                                0 items currently borrowed
+                                {{ $activeBorrowings }} ongoing borrowing requests
                             </p>
 
-                            <button
-                                type="button"
+                            <a
+                                href="{{ route('borrowing.my') }}"
                                 class="btn btn-sm borrowing-active-button w-100"
                             >
                                 View details
-                            </button>
+                            </a>
                         </div>
                     </section>
                 </div>
