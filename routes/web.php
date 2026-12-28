@@ -1,32 +1,67 @@
 <?php
 
+use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\ExchangeRequestController;
+use App\Http\Controllers\SkillController;
+use App\Http\Controllers\SkillReviewController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('auth.auth');
-})->name('home');
+Route::redirect('/', '/login')->name('home');
 
-Route::group([],function(){
+Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'user.dashboard')->name('dashboard');
-    Route::view('skills', 'user.skills.index')->name('skills.index');
-    Route::view('borrowing', 'user.borrowing.index')->name('borrowing.index');
-    Route::view('profile', 'user.profile.index')->name('profile');
+
+    // ===== Skill Swap =====
+    Route::get('skills', [SkillController::class, 'index'])->name('skills.index');
+    Route::post('skills', [SkillController::class, 'store'])->name('skills.store');
+    Route::view('skills/add', 'user.skills.add')->name('skills.add');
+    Route::view('skills/exchange', 'user.skills.exchange')->name('skills.exchange');
+    Route::get('skills/requests', [ExchangeRequestController::class, 'index'])->name('skills.requests');
+    Route::get('skills/sessions', [ExchangeRequestController::class, 'sessions'])->name('skills.sessions');
+    Route::get('skills/{skill}/edit', [SkillController::class, 'edit'])->name('skills.edit');
+    Route::put('skills/{skill}', [SkillController::class, 'update'])->name('skills.update');
+    Route::delete('skills/{skill}', [SkillController::class, 'destroy'])->name('skills.destroy');
+    Route::post('skills/{skill}/request', [ExchangeRequestController::class, 'store'])->name('skills.request');
+
+    Route::patch('exchange-requests/{exchangeRequest}', [ExchangeRequestController::class, 'updateStatus'])->name('exchange-requests.update');
+    Route::post('exchange-requests/{exchangeRequest}/schedule', [ExchangeRequestController::class, 'schedule'])->name('exchange-requests.schedule');
+    Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
+    Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
+
+    // ===== Borrowing =====
+    Route::get('borrowing', [BorrowingController::class, 'index'])->name('borrowing.index');
+    Route::get('borrowing/create', [BorrowingController::class, 'create'])->name('borrowing.create');
+    Route::get('borrowing/my', [BorrowingController::class, 'myBorrowings'])->name('borrowing.my');
+    Route::post('borrowing/{id}/request', [BorrowingController::class, 'storeRequest'])->whereNumber('id')->name('borrowing.submit');
+    Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
+    Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
+
+    //===== Profile =====
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile');
+    Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('users/{user}', [ProfileController::class, 'show'])->name('users.show');
+
+    Route::redirect('settings', 'profile/edit');
 
     Route::view('transactions', 'user.transactions.index')->name('transactions.index');
-
     Route::get('transactions/{id}', function (int $id) {
         return view('user.transactions.show', ['id' => $id]);
     })->whereNumber('id')->name('transactions.show');
-});
-
-
-Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', 'settings/profile');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::view('/', 'admin.dashboard')->name('dashboard');
+    });
 
 require __DIR__.'/auth.php';
