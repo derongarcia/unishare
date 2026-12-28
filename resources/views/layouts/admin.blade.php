@@ -16,7 +16,7 @@
     @stack('styles')
 </head>
 <body>
-    <div class="layout-app">}
+    <div class="layout-app">
         @include('admin.partials.sidebar')
         <div class="layout-backdrop" data-sidebar-close></div>
         <div class="layout-content">

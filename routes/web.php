@@ -33,6 +33,8 @@ Route::middleware(['auth'])->group(function () {
     // ===== Borrowing =====
     Route::get('borrowing', [BorrowingController::class, 'index'])->name('borrowing.index');
     Route::get('borrowing/create', [BorrowingController::class, 'create'])->name('borrowing.create');
+    Route::get('borrowing/my', [BorrowingController::class, 'myBorrowings'])->name('borrowing.my');
+    Route::post('borrowing/{id}/request', [BorrowingController::class, 'storeRequest'])->whereNumber('id')->name('borrowing.submit');
     Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
     Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
 

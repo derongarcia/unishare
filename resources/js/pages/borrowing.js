@@ -7,11 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!photoInput) return;
 
     photoInput.addEventListener('change', function () {
-
         const file = this.files[0];
-
         if (!file) return;
-
         if (!file.type.startsWith('image/')) {
             alert('Please select an image file.');
             this.value = '';
@@ -19,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const reader = new FileReader();
-
         reader.onload = function (event) {
             photoPreview.src = event.target.result;
             photoPreview.style.display = 'block';
@@ -27,7 +23,5 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         reader.readAsDataURL(file);
-
     });
-
 });
