@@ -17,15 +17,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('skills', [SkillController::class, 'index'])->name('skills.index');
     Route::post('skills', [SkillController::class, 'store'])->name('skills.store');
     Route::view('skills/add', 'user.skills.add')->name('skills.add');
-    Route::view('skills/exchange', 'user.skills.exchange')->name('skills.exchange');
+    Route::redirect('skills/exchange', 'skills/requests')->name('skills.exchange');
     Route::get('skills/requests', [ExchangeRequestController::class, 'index'])->name('skills.requests');
     Route::get('skills/sessions', [ExchangeRequestController::class, 'sessions'])->name('skills.sessions');
+    Route::get('skills/{skill}', [SkillController::class, 'show'])->name('skills.show');
     Route::get('skills/{skill}/edit', [SkillController::class, 'edit'])->name('skills.edit');
     Route::put('skills/{skill}', [SkillController::class, 'update'])->name('skills.update');
     Route::delete('skills/{skill}', [SkillController::class, 'destroy'])->name('skills.destroy');
     Route::post('skills/{skill}/request', [ExchangeRequestController::class, 'store'])->name('skills.request');
 
     Route::patch('exchange-requests/{exchangeRequest}', [ExchangeRequestController::class, 'updateStatus'])->name('exchange-requests.update');
+    Route::patch('exchange-requests/{exchangeRequest}/cancel', [ExchangeRequestController::class, 'cancel'])->name('exchange-requests.cancel');
     Route::post('exchange-requests/{exchangeRequest}/schedule', [ExchangeRequestController::class, 'schedule'])->name('exchange-requests.schedule');
     Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
     Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
