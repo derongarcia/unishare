@@ -16,9 +16,10 @@
                 </p>
             </div>
 
-            <button type="button" class="btn btn-success">
+            <a href="{{ route('borrowing.create') }}"
+                class="btn btn-success text-decoration-none">
                 + List an Item
-            </button>
+            </a>
         </div>
 
         <div class="borrowing-filters mb-4">
@@ -59,9 +60,9 @@
             </p>
 
             <div class="borrowing-items-grid">
+                <a href="{{ route('borrowing.show', 1) }}"
+                    class="borrowing-item-link">
 
-                {{-- Item Card 1 --}}
-                <div>
                     <div class="card h-100 borrowing-item-card">
                         <div class="borrowing-item-image">
                             <img src="/images/Camera.jpg" alt="DSLR Camera">
@@ -85,9 +86,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </a>
 
-                <div>
+                <a href="{{ route('borrowing.show', 2) }}" class="borrowing-item-link">
                     <div class="card h-100 borrowing-item-card">
                         <div class="borrowing-item-image">
                             <img src="/images/Arduino Starter Kit.jpg" alt="Arduino Starter Kit">
@@ -111,9 +112,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </a>
 
-                <div>
+                <a href="{{ route('borrowing.show', 3) }}" class="borrowing-item-link">
                     <div class="card h-100 borrowing-item-card">
                         <div class="borrowing-item-image">
                             <img src="/images/Graphic Tablet.jpg" alt="Graphic Tablet">
@@ -137,9 +138,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </a>
 
-                <div>
+                <a href="{{ route('borrowing.show', 4) }}" class="borrowing-item-link">
                     <div class="card h-100 borrowing-item-card">
                         <div class="borrowing-item-image">
                             <img src="/images/Calculus Textbook.jpg" alt="Calculus Textbook">
@@ -164,26 +165,26 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </a>
 
             <div class="row mt-4">
                 <div class="col-12 col-xl-4 ms-xl-auto">
                     <section class="card borrowing-active-card">
                         <div class="card-body">
                             <h2 class="h6 fw-bold mb-1">
-                                My Active Borrowing
+                                My Borrowing Requests
                             </h2>
 
                             <p class="text-body-secondary small mb-2">
-                                2 items currently borrowed
+                                {{ $activeBorrowings }} ongoing borrowing requests
                             </p>
 
-                            <button
-                                type="button"
+                            <a
+                                href="{{ route('borrowing.my') }}"
                                 class="btn btn-sm borrowing-active-button w-100"
                             >
                                 View details
-                            </button>
+                            </a>
                         </div>
                     </section>
                 </div>

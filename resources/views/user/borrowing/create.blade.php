@@ -134,7 +134,7 @@
     </div>
 
     @push('scripts')
-        @vite('resources/js/pages/borrowing.js')
+        @vite('resources/js/pages/borrowing-create.js')
     @endpush
 
 </x-layouts.user>
