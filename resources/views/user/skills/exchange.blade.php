@@ -200,6 +200,9 @@
                                         Completed
                                     </span>
 
+                                    @elseif ($exchangeRequest->status === 'cancelled')
+                                    <span class="badge text-bg-secondary">Dibatalkan oleh pengirim</span>
+
                                 @endif
 
                             </div>
@@ -231,4 +234,41 @@
     @push('scripts')
         @vite('resources/js/pages/skills.js')
     @endpush
+
+    <section class="mt-5">
+    <h2 class="h5 fw-bold mb-3">Request yang Saya Kirim</h2>
+
+    @php
+        $badge = ['pending' => 'warning', 'accepted' => 'success', 'rejected' => 'danger',
+                  'completed' => 'primary', 'cancelled' => 'secondary'];
+    @endphp
+
+    @forelse ($myRequests as $myRequest)
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <a href="{{ route('skills.show', $myRequest->skill) }}" class="fw-semibold text-decoration-none">
+                        {{ $myRequest->skill->skill_name }}
+                    </a>
+                    <div class="small text-secondary">ke {{ $myRequest->skill->user->name }} · {{ $myRequest->created_at->format('d M Y') }}</div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge text-bg-{{ $badge[$myRequest->status] }}">{{ ucfirst($myRequest->status) }}</span>
+
+                    @if (in_array($myRequest->status, ['pending', 'accepted']))
+                        <form method="POST" action="{{ route('exchange-requests.cancel', $myRequest) }}"
+                              onsubmit="return confirm('Batalkan request ini?')">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Batalkan</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @empty
+        <p class="text-secondary">Kamu belum mengirim request.</p>
+    @endforelse
+</section>
 </x-layouts.user>

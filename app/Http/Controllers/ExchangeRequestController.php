@@ -44,12 +44,21 @@ class ExchangeRequestController extends Controller
     }
 
     # untuk lihat req yg masuk
-    public function index(){
-        $incomingRequests = \App\Models\ExchangeRequest::with(['requester', 'skill'])->whereHas('skill', function ($query) {
-            $query->where('user_id', auth()->id());
-        })->latest()->get();
+    public function index()
+    {
+        // Request yang diterima
+        $incomingRequests = ExchangeRequest::with(['requester', 'skill'])
+            ->whereHas('skill', fn ($query) => $query->where('user_id', auth()->id()))
+            ->latest()
+            ->get();
 
-        return view('user.skills.exchange', compact('incomingRequests'));
+        // Request yang dikirim
+        $myRequests = ExchangeRequest::with('skill.user')
+            ->where('requester_id', auth()->id())
+            ->latest()
+            ->get();
+
+        return view('user.skills.exchange', compact('incomingRequests', 'myRequests'));
     }
 
     # accept/reject
@@ -144,4 +153,17 @@ class ExchangeRequestController extends Controller
 
         return back()->with('success', 'Your confirmation has been recorded!');
     }    
+
+    public function cancel(ExchangeRequest $exchangeRequest)
+    {
+        abort_unless($exchangeRequest->requester_id === auth()->id(), 403);
+
+        if (! in_array($exchangeRequest->status, ['pending', 'accepted'])) {
+            return back()->with('error', 'Request ini tidak bisa dibatalkan lagi.');
+        }
+
+        $exchangeRequest->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'Request berhasil dibatalkan.');
+    }
 }

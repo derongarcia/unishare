@@ -90,6 +90,15 @@
                             <option value="practical" {{ request('skill') == 'practical' ? 'selected' : '' }}>Practical</option>
                             <option value="lifestyle" {{ request('skill') == 'lifestyle' ? 'selected' : '' }}>Lifestyle</option>
                         </select>
+                        <div class="col-12 col-md-3">
+                            <select name="level" class="form-select form-select-lg">
+                                <option value="">All Levels</option>
+                                @foreach (['beginner', 'intermediate', 'advanced'] as $level)
+                                <option value="{{ $level }}" {{ request('level') === $level ? 'selected' : '' }}>{{ ucfirst($level) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        
                     </div>
 
                     <div class="col-6 col-md-3 col-lg-2">
@@ -138,7 +147,7 @@
 
                                                 <div>
                                                     <h3 class="h6 fw-bold mb-1">
-                                                        {{ $student->user->name ?? 'Unknown User' }}
+                                                        <a href="{{ route('users.show', $student->user) }}" class="text-reset text-decoration-none">{{ $student->user->name }}</a>
                                                     </h3>
                                                     <p class="text-secondary small mb-0">
                                                         Can Share
@@ -171,13 +180,7 @@
                                                 </span>
 
                                                 <div class="d-flex gap-2">
-                                                    <form action="{{ route('skills.request', $student->id) }}" method="POST">
-                                                        @csrf
-
-                                                        <button type="submit" class="btn btn-success btn-sm px-3 py-2">
-                                                            Request
-                                                        </button>
-                                                    </form>
+                                                   <a href="{{ route('skills.show', $student) }}" class="btn btn-success btn-sm px-3 py-2">Detail</a>
                                                 </div>
 
                                             </div>

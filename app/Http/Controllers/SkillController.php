@@ -26,6 +26,9 @@ class SkillController extends Controller
         }
 
         # search by kategori
+        if(in_array($request->level, ['beginner', 'intermediate', 'advance'])){
+            $query->where('experience_level', $request->level);
+        }
         if($request->filled('skill')){
             $query->where('category', $request->skill);
         }
@@ -94,5 +97,24 @@ class SkillController extends Controller
         $skill->delete();
 
         return redirect()->route('skills.index')->with('success', 'Skill deleted successfully.');
+    }
+
+    public function show(Skill $skill){
+        abort_if(! $skill->is_active && $skill->user_id !== auth()->id(), 404); //skill nonaktif hanya bisa dilihat pemilik
+
+        $skill->load('user.profile');
+
+        $owner         = $skill->user;
+        $averageRating = $owner->receivedReviews()->avg('rating');
+        $totalReviews  = $owner->receivedReviews()->count();
+        $isOwner       = $owner->id === auth()->id();
+
+        // Sudah pernah kirim request yang masih pending
+        $alreadyRequested = $skill->exchangeRequests()
+            ->where('requester_id', auth()->id())
+            ->where('status', 'pending')
+            ->exists();
+
+        return view('user.skills.show', compact('skill', 'owner', 'averageRating', 'totalReviews', 'isOwner', 'alreadyRequested'));
     }
 }
