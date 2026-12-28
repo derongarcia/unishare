@@ -26,7 +26,7 @@ class SkillController extends Controller
         }
 
         # search by kategori
-        if(in_array($request->level, ['beginner', 'intermediate', 'advance'])){
+        if(in_array($request->level, ['beginner', 'intermediate', 'advanced'])){
             $query->where('experience_level', $request->level);
         }
         if($request->filled('skill')){

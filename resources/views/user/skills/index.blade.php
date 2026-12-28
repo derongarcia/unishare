@@ -133,7 +133,6 @@
                 @endphp
 
                 <div class="d-flex flex-column gap-3 student-list">
-                    @foreach ($students as $student)
                         @forelse ($students as $student)
                             <article class="card border-0 shadow-sm rounded-4 student-card">
                                 <div class="card-body p-3 p-lg-4">
@@ -196,7 +195,6 @@
                                 </p>
                             </div>
                         @endforelse
-                    @endforeach
                 </div>
             </section>
 
