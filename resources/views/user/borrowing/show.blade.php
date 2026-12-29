@@ -21,31 +21,40 @@
             <div class="borrowing-detail-top">
 
                 <div class="borrowing-detail-image">
-                    <img
-                        src="{{ asset('images/' . $item['image']) }}"
-                        alt="{{ $item['name'] }}"
-                    >
+                    @if ($item->photo)
+                        <img
+                            src="{{ asset('storage/' . $item->photo) }}"
+                            alt="{{ $item->name }}"
+                        >
+                    @endif
                 </div>
 
                 <div class="borrowing-detail-info">
-                    <h2>{{ $item['name'] }}</h2>
+                    <h2>{{ $item->name }}</h2>
 
                     <p class="borrowing-detail-owner">
-                        Owned by {{ $item['owner'] }}
+                        Owned by
+                        <a href="{{ route('users.show', $item->user) }}">{{ $item->user->name }}</a>
+                        · {{ $item->category->name }}
                     </p>
 
-                    <h3>{{ $item['price'] }} / day</h3>
+                    <h3>{{ $item->priceLabel() }}</h3>
 
                     <div class="borrowing-detail-meta">
-                        <p>Deposit <span>{{ $item['deposit'] }}</span></p>
-                        <p>Condition <span>{{ $item['condition'] }}</span></p>
+                        <p>Deposit <span>{{ $item->depositLabel() }}</span></p>
+                        <p>Condition <span>{{ ucfirst($item->condition) }}</span></p>
                         <p>Availability
-                            <span>{{ $item['availability'] }}</span>
+                            <span>{{ $item->is_available ? 'Available' : 'Not available' }}</span>
                         </p>
                     </div>
 
-                    @if (strtolower($item['availability']) === 'available')
-                        <a href="{{ route('borrowing.request', ['id' => $id]) }}"
+                    @if ($isOwner)
+                        <a href="{{ route('borrowing.edit', $item) }}"
+                           class="item-request-button">
+                            Edit Item
+                        </a>
+                    @elseif ($item->is_available)
+                        <a href="{{ route('borrowing.request', $item) }}"
                            class="item-request-button">
                             Request to Borrow
                         </a>
@@ -62,8 +71,8 @@
                 <h3>Description</h3>
 
                 <div class="borrowing-description-box">
-                    <p>{{ $item['description'] }}</p>
-                    <small>Borrowing rules: {{ $item['rules'] }}</small>
+                    <p>{{ $item->description }}</p>
+                    <small>Borrowing rules: {{ $item->rules ?? '-' }}</small>
                 </div>
             </div>
 
