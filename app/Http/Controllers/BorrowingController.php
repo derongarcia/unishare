@@ -150,7 +150,7 @@ class BorrowingController extends Controller
             'deposit'          => ['required', 'integer', 'min:0', 'max:100000000'],
             'description'      => ['required', 'string', 'max:1000'],
             'rules'            => ['nullable', 'string', 'max:500'],
-            'photo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
         ];
     }
 }

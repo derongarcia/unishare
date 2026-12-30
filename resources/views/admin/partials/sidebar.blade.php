@@ -1,13 +1,13 @@
 @php
 $menus = [
-['label' => 'Dashobard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard'],
-['label' => 'Users', 'route' => 'admin.user.index', 'pattern' => 'admin.index.*'],
+['label' => 'Dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard'],
+['label' => 'Users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*'],
 ['label' => 'Skills', 'route' => 'admin.skills.index', 'pattern' => 'admin.skills.*'],
 ['label' => 'Items', 'route' => 'admin.items.index', 'pattern' => 'admin.items.*'],
-['label' => 'Borrowing', 'route' => 'admin.borowwing.index', 'pattern' => 'admin.borowwing.*'],
+['label' => 'Categories', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*'],
+['label' => 'Borrowing', 'route' => 'admin.borrowings.index', 'pattern' => 'admin.borrowings.*'],
 ['label' => 'Transactions', 'route' => 'admin.transactions.index', 'pattern' => 'admin.transactions.*'],
-['label' => 'Reports', 'route' => 'admin.reportsuser.index', 'pattern' => 'admin.reports*'],
-['label' => 'Settings', 'route' => 'admin.settings', 'pattern' => 'admin.settings'],
+['label' => 'Reports', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*'],
 ];
 @endphp
 

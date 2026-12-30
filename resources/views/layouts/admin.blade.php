@@ -26,9 +26,11 @@
             </header>
 
             <main class="layout-main">
-                @if (session('status'))
-                    <div class="alert alert-success">{{ session('status') }}</div>
-                @endif
+                @foreach (['status' => 'success', 'success' => 'success', 'error' => 'danger'] as $key => $color)
+                    @if (session($key))
+                        <div class="alert alert-{{ $color }}">{{ session($key) }}</div>
+                    @endif
+                @endforeach
 
                 @yield('content')
             </main>
