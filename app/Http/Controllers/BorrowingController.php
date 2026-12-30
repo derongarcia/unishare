@@ -14,6 +14,7 @@ class BorrowingController extends Controller
     public function index(Request $request)
     {
         $query = Item::with(['user', 'category'])
+            ->withExists(['borrowRequests as is_booked' => fn ($q) => $q->whereIn('status', ['accepted', 'active'])])
             ->where('user_id', '!=', auth()->id())   // barang orang lain saja
             ->latest();
 
@@ -30,7 +31,7 @@ class BorrowingController extends Controller
         }
 
         if ($request->availability === 'available') {
-            $query->where('is_available', true);
+            $query->where('is_available', true)->whereDoesntHave('borrowRequests', fn ($q) => $q->whereIn('status', ['accepted', 'active']));
         } elseif ($request->availability === 'unavailable') {
             $query->where('is_available', false);
         }
