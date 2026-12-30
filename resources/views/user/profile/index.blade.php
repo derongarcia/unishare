@@ -91,7 +91,10 @@
                                 <a href="{{ route('users.show', $review->reviewer) }}" class="fw-semibold text-decoration-none">
                                     {{ $review->reviewer->name }}
                                 </a>
-                                <span class="text-warning">{{ str_repeat('★', $review->rating) }}</span>
+                                <span>
+                                    <span class="badge text-bg-light">{{ $review instanceof \App\Models\BorrowReview ? 'Peminjaman' : 'Skill' }}</span>
+                                    <span class="text-warning">{{ str_repeat('★', $review->rating) }}</span>
+                                </span>
                             </div>
                             @if ($review->comment)
                                 <p class="text-secondary mt-2 mb-1">{{ $review->comment }}</p>

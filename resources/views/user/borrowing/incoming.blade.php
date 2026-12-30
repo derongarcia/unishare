@@ -46,6 +46,7 @@
 
                 <div class="my-borrowing-card-footer">
                     @include('user.borrowing.actions', ['borrow' => $borrow])
+                    @include('user.borrowing.review', ['borrow' => $borrow, 'target' => $borrow->borrower->name])
                 </div>
             </div>
         @empty

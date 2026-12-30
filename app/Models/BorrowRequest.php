@@ -51,6 +51,17 @@ class BorrowRequest extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function reviews(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BorrowReview::class);
+    }
+
+    // review yang ditulis user tertentu untuk peminjaman tertentu
+    public function reviewBy(User $user): ?BorrowReview
+    {
+        return $this->reviews->firstWhere('reviewer_id', $user->id);
+    }
+
     public function canDo(string $action, User $user): bool
     {
         $rule = self::ACTIONS[$action] ?? null;

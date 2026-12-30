@@ -88,9 +88,13 @@
                     <div class="small text-secondary">Deposit: {{ $item->depositLabel() }}</div>
                 </div>
                 <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
-                    <span class="badge {{ $item->is_available ? 'text-bg-success' : 'text-bg-secondary' }}">
-                        {{ $item->is_available ? 'Available' : 'Not available' }}
-                    </span>
+                    @if ($item->is_booked)
+                        <span class="badge text-bg-warning">Booked</span>
+                    @elseif ($item->is_available)
+                        <span class="badge text-bg-success">Available</span>
+                    @else
+                        <span class="badge text-bg-secondary">Not available</span>
+                    @endif
                     <a href="{{ route('borrowing.show', $item) }}" class="btn btn-success btn-sm">Detail</a>
                 </div>
             </div>
