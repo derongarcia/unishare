@@ -46,6 +46,11 @@ class BorrowRequest extends Model
         return $this->belongsTo(User::class, 'borrower_id');
     }
 
+    public function transactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
     public function canDo(string $action, User $user): bool
     {
         $rule = self::ACTIONS[$action] ?? null;
@@ -68,4 +73,6 @@ class BorrowRequest extends Model
     {
         return $this->status === 'active' && $this->end_date->isPast() && ! $this->end_date->isToday();
     }
+
+    
 }

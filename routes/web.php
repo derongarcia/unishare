@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\ExchangeRequestController;
@@ -56,10 +57,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::redirect('settings', 'profile/edit');
 
-    Route::view('transactions', 'user.transactions.index')->name('transactions.index');
-    Route::get('transactions/{id}', function (int $id) {
-        return view('user.transactions.show', ['id' => $id]);
-    })->whereNumber('id')->name('transactions.show');
+    Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
