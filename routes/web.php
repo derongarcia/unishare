@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\BorrowReviewController;
 use App\Http\Controllers\BorrowingController;
@@ -14,8 +16,7 @@ use Livewire\Volt\Volt;
 Route::redirect('/', '/login')->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::view('dashboard', 'user.dashboard')->name('dashboard');
-
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // ===== Skill Swap =====
     Route::get('skills', [SkillController::class, 'index'])->name('skills.index');
     Route::post('skills', [SkillController::class, 'store'])->name('skills.store');
@@ -71,7 +72,7 @@ Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     });
 
 require __DIR__.'/auth.php';
