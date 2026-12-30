@@ -114,11 +114,11 @@
                                 {{ $activeBorrowings }} ongoing borrowing requests
                             </p>
 
-                            <a
-                                href="{{ route('borrowing.my') }}"
-                                class="btn btn-sm borrowing-active-button w-100"
-                            >
-                                View details
+                           <a href="{{ route('borrowing.my') }}" class="btn btn-sm borrowing-active-button w-100 mb-2">
+                                View my requests
+                            </a>
+                            <a href="{{ route('borrowing.incoming') }}" class="btn btn-sm btn-outline-success w-100">
+                                Incoming requests ({{ $incomingCount }} pending)
                             </a>
                         </div>
                     </section>

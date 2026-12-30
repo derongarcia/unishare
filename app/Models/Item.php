@@ -44,4 +44,14 @@ class Item extends Model
     {
         return $this->belongsTo(ItemCategory::class, 'item_category_id');
     }
+
+    public function borrowRequests(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BorrowRequest::class);
+    }
+
+    public function isBooked(): bool
+    {
+        return $this->borrowRequests()->whereIn('status', ['accepted', 'active'])->exists();
+    }
 }

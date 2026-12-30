@@ -44,7 +44,7 @@
                         <p>Deposit <span>{{ $item->depositLabel() }}</span></p>
                         <p>Condition <span>{{ ucfirst($item->condition) }}</span></p>
                         <p>Availability
-                            <span>{{ $item->is_available ? 'Available' : 'Not available' }}</span>
+                            <span>{{ $item->isBooked() ? 'Booked' : ($item->is_available ? 'Available' : 'Not available') }}</span>
                         </p>
                     </div>
 
@@ -53,7 +53,7 @@
                            class="item-request-button">
                             Edit Item
                         </a>
-                    @elseif ($item->is_available)
+                    @elseif ($item->is_available && ! $item->isBooked())
                         <a href="{{ route('borrowing.request', $item) }}"
                            class="item-request-button">
                             Request to Borrow

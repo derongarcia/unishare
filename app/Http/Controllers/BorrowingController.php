@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\ItemCategory;
+use App\Models\BorrowRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,12 +43,15 @@ class BorrowingController extends Controller
         $categories = ItemCategory::orderBy('name')->get();
         $myItems    = auth()->user()->items()->with('category')->latest()->get();
 
-        $activeBorrowings = collect(session('borrowing_requests', []))
-            ->where('user_id', auth()->id())
-            ->whereIn('status', ['Pending', 'Accepted'])
+        $activeBorrowings = auth()->user()->borrowRequests()
+            ->whereIn('status', BorrowRequest::ONGOING)
             ->count();
 
-        return view('user.borrowing.index', compact('items', 'categories', 'myItems', 'activeBorrowings'));
+        $incomingCount = BorrowRequest::where('status', 'pending')
+            ->whereHas('item', fn ($query) => $query->where('user_id', auth()->id()))
+            ->count();
+
+        return view('user.borrowing.index', compact('items', 'categories', 'myItems', 'activeBorrowings', 'incomingCount'));
     }
 
     // ===== Tambah barang =====
@@ -116,57 +120,15 @@ class BorrowingController extends Controller
         if ($item->photo) {
             Storage::disk('public')->delete($item->photo);
         }
+
+        if ($item->borrowRequests()->whereIn('status', BorrowRequest::ONGOING)->exists()) {
+            return back()->with('error', 'Barang masih punya peminjaman yang berjalan.');
+        }
         $item->delete();
 
         return redirect()->route('borrowing.index')->with('success', 'Barang berhasil dihapus.');
     }
 
-    // ===== Request peminjaman =====
-    public function request(Item $item)
-    {
-        abort_if($item->user_id === auth()->id() || ! $item->is_available, 403);
-
-        return view('user.borrowing.request', compact('item'));
-    }
-
-    public function storeRequest(Request $request, Item $item)
-    {
-        abort_if($item->user_id === auth()->id() || ! $item->is_available, 403);
-
-        $validated = $request->validate([
-            'borrow_start' => 'required|date|after_or_equal:today',
-            'borrow_end'   => 'required|date|after_or_equal:borrow_start',
-        ]);
-
-        $days  = now()->parse($validated['borrow_start'])->diffInDays($validated['borrow_end']) + 1;
-        $total = ($item->price_per_day * $days) + $item->deposit;
-
-        $requests   = session('borrowing_requests', []);
-        $requests[] = [
-            'user_id'        => auth()->id(),
-            'item_id'        => $item->id,
-            'item'           => $item->name,
-            'status'         => 'Pending',
-            'requested_at'   => now()->format('M d, Y'),
-            'borrow_period'  => $validated['borrow_start'] . ' - ' . $validated['borrow_end'],
-            'item_price'     => $item->priceLabel(),
-            'deposit'        => $item->depositLabel(),
-            'total_estimate' => Item::rupiah($total),
-        ];
-        session()->put('borrowing_requests', $requests);
-
-        return redirect()->route('borrowing.my')->with('success', 'Request peminjaman berhasil dikirim!');
-    }
-
-    public function myBorrowings()
-    {
-        $myRequests = collect(session('borrowing_requests', []))
-            ->where('user_id', auth()->id())
-            ->reverse()
-            ->values();
-
-        return view('user.borrowing.my-borrowings', compact('myRequests'));
-    }
 
     // Aturan validasi dipakai bersama oleh store() dan update()
     private function rules(): array
