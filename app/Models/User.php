@@ -85,4 +85,14 @@ class User extends Authenticatable // implements MustVerifyEmail
     public function profile():HasOne{
         return $this->hasOne(Profile::class);
     }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class);
+    }
+
+    public function borrowRequests(): HasMany
+    {
+        return $this->hasMany(BorrowRequest::class, 'borrower_id');
+    }
 }

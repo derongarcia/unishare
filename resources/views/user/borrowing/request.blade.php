@@ -5,7 +5,7 @@
 
     <div class="borrow-submit-page">
 
-        <a href="{{ route('borrowing.show', $id) }}" class="borrowing-back-button">
+        <a href="{{ route('borrowing.show', $item) }}" class="borrowing-back-button">
             Back to Item Details
         </a>
 
@@ -14,7 +14,7 @@
             <p>Review your borrowing details before submitting your request.</p>
         </div>
 
-        <form action="{{ route('borrowing.submit', $id) }}" method="POST" class="borrow-submit-form">
+        <form action="{{ route('borrowing.submit', $item) }}" method="POST" class="borrow-submit-form">
             @csrf
 
             <section class="borrow-submit-card">
@@ -22,22 +22,22 @@
 
                 <div class="borrow-submit-row">
                     <span>Item</span>
-                    <strong>{{ $item['name'] }}</strong>
+                    <strong>{{ $item->name }}</strong>
                 </div>
 
                 <div class="borrow-submit-row">
                     <span>Owner</span>
-                    <strong>{{ $item['owner'] }}</strong>
+                    <strong>{{ $item->user->name }}</strong>
                 </div>
 
                 <div class="borrow-submit-row">
                     <span>Rental Price</span>
-                    <strong>{{ $item['price'] }} / day</strong>
+                    <strong>{{ $item->priceLabel() }}</strong>
                 </div>
 
                 <div class="borrow-submit-row">
                     <span>Deposit</span>
-                    <strong>{{ $item['deposit'] }}</strong>
+                    <strong>{{ $item->depositLabel() }}</strong>
                 </div>
             </section>
 

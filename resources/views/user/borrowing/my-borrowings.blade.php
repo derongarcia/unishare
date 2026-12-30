@@ -16,54 +16,56 @@
             </a>
         </div>
 
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
+@if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
-        @forelse ($myRequests as $request)
+        @forelse ($borrows as $borrow)
             <div class="my-borrowing-card">
 
                 <div class="my-borrowing-card-header">
                     <div>
-                        <h2>{{ $request['item'] }}</h2>
-                        <p>Requested on {{ $request['requested_at'] }}</p>
+                        <h2>{{ $borrow->item->name }}</h2>
+                        <p>Pemilik: {{ $borrow->item->user->name }} · Diajukan {{ $borrow->created_at->format('d M Y') }}</p>
                     </div>
 
-                    <span class="my-borrowing-status {{ strtolower($request['status']) }}">
-                        {{ $request['status'] }}
+                    <span class="my-borrowing-status {{ $borrow->status }}">
+                        {{ ucfirst($borrow->status) }}
                     </span>
                 </div>
 
                 <div class="my-borrowing-info">
                     <div class="my-borrowing-info-item">
                         <span>Borrowing Period</span>
-                        <strong>{{ $request['borrow_period'] }}</strong>
+                        <strong>{{ $borrow->start_date->format('d M') }} – {{ $borrow->end_date->format('d M Y') }} ({{ $borrow->days }} hari)</strong>
                     </div>
 
                     <div class="my-borrowing-info-item">
                         <span>Rental Price</span>
-                        <strong>{{ $request['item_price'] }}</strong>
+                        <strong>{{ \App\Models\Item::rupiah($borrow->price_per_day) }} / hari</strong>
                     </div>
 
                     <div class="my-borrowing-info-item">
                         <span>Deposit</span>
-                        <strong>{{ $request['deposit'] }}</strong>
+                        <strong>{{ \App\Models\Item::rupiah($borrow->deposit) }}</strong>
                     </div>
 
                     <div class="my-borrowing-info-item">
                         <span>Estimated Total</span>
-                        <strong class="my-borrowing-total">
-                            {{ $request['total_estimate'] }}
-                        </strong>
+                        <strong class="my-borrowing-total">{{ \App\Models\Item::rupiah($borrow->totalWithDeposit()) }}</strong>
                     </div>
                 </div>
 
-                <div class="my-borrowing-card-footer">
-                    <a href="{{ route('borrowing.show', $request['item_id']) }}">
-                        View Item Details
-                    </a>
+                @if ($borrow->isOverdue())
+                    <div class="alert alert-warning my-2">Sudah lewat batas pengembalian ({{ $borrow->end_date->format('d M Y') }}). Segera kembalikan barang.</div>
+                @endif
+
+                <div class="my-borrowing-card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <a href="{{ route('borrowing.show', $borrow->item) }}">View Item Details</a>
+                    @include('user.borrowing.actions', ['borrow' => $borrow])
                 </div>
 
             </div>

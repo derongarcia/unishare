@@ -22,11 +22,18 @@
             </a>
         </div>
 
-        <div class="borrowing-filters mb-4">
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        {{-- Form GET: nilai filter dikirim lewat URL, mis. /borrowing?search=kamera --}}
+        <form method="GET" action="{{ route('borrowing.index') }}" class="borrowing-filters mb-4">
             <div class="row g-3 align-items-center">
                 <div class="col-12 col-lg">
                     <input
                         type="search"
+                        name="search"
+                        value="{{ request('search') }}"
                         class="form-control"
                         placeholder="Search cameras, books, laptops..."
                         aria-label="Search items"
@@ -34,24 +41,31 @@
                 </div>
 
                 <div class="col-6 col-lg-auto">
-                    <select class="form-select" aria-label="Filter category">
+                    <select name="category" class="form-select" aria-label="Category">
                         <option value="">All Categories</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Design">Design</option>
-                        <option value="Books">Books</option>
-                        <option value="Camera">Camera</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
+                        @endforeach
                     </select>
                 </div>
 
                 <div class="col-6 col-lg-auto">
-                    <select class="form-select" aria-label="Filter availability">
-                        <option value="">Available now</option>
-                        <option value="Available">Available</option>
-                        <option value="Booked">Booked</option>
+                    <select name="availability" class="form-select" aria-label="Availability">
+                        <option value="">All Status</option>
+                        <option value="available" @selected(request('availability') === 'available')>Available</option>
+                        <option value="unavailable" @selected(request('availability') === 'unavailable')>Not available</option>
                     </select>
                 </div>
+
+                <div class="col-6 col-lg-2">
+                    <input type="number" name="max_price" min="0" value="{{ request('max_price') }}" placeholder="Max price / day" class="form-control" aria-label="Max price per day">
+                </div>
+
+                <div class="col-6 col-lg-auto">
+                    <button type="submit" class="btn btn-success w-100">Filter</button>
+                </div>
             </div>
-        </div>
+        </form>
 
         <section class="mb-4">
             <h2 class="h5 fw-bold mb-3">Recommended Items</h2>
@@ -59,113 +73,34 @@
                 Borrow from students instead of buying for one-time use.
             </p>
 
-            <div class="borrowing-items-grid">
-                <a href="{{ route('borrowing.show', 1) }}"
-                    class="borrowing-item-link">
-
-                    <div class="card h-100 borrowing-item-card">
-                        <div class="borrowing-item-image">
-                            <img src="/images/Camera.jpg" alt="DSLR Camera">
-                        </div>
-
-                        <div class="card-body">
-                            <h3 class="h6 fw-bold mb-1">DSLR Camera</h3>
-
-                            <p class="text-body-secondary small mb-2">
-                                Raka Pratama
-                            </p>
-
-                            <div class="borrowing-item-footer">
-                                <p class="fw-semibold mb-0">
-                                    Rp30.000 <span>/ day</span>
-                                </p>
-
-                                <span class="borrowing-status-available">
-                                    Available
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{ route('borrowing.show', 2) }}" class="borrowing-item-link">
-                    <div class="card h-100 borrowing-item-card">
-                        <div class="borrowing-item-image">
-                            <img src="/images/Arduino Starter Kit.jpg" alt="Arduino Starter Kit">
-                        </div>
-
-                        <div class="card-body">
-                            <h3 class="h6 fw-bold mb-1">Arduino Starter Kit</h3>
-
-                            <p class="text-body-secondary small mb-2">
-                                Nadia Salsabila
-                            </p>
-
-                            <div class="borrowing-item-footer">
-                                <p class="fw-semibold mb-0">
-                                    Rp15.000 <span>/ day</span>
-                                </p>
-
-                                <span class="borrowing-status-available">
-                                    Available
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{ route('borrowing.show', 3) }}" class="borrowing-item-link">
-                    <div class="card h-100 borrowing-item-card">
-                        <div class="borrowing-item-image">
-                            <img src="/images/Graphic Tablet.jpg" alt="Graphic Tablet">
-                        </div>
-
-                        <div class="card-body">
-                            <h3 class="h6 fw-bold mb-1">Graphic Tablet</h3>
-
-                            <p class="text-body-secondary small mb-2">
-                                Alya Putri
-                            </p>
-
-                            <div class="borrowing-item-footer">
-                                <p class="fw-semibold mb-0">
-                                    Rp25.000 <span>/ day</span>
-                                </p>
-
-                                <span class="borrowing-status-booked">
-                                    Booked until Oct 2
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{ route('borrowing.show', 4) }}" class="borrowing-item-link">
-                    <div class="card h-100 borrowing-item-card">
-                        <div class="borrowing-item-image">
-                            <img src="/images/Calculus Textbook.jpg" alt="Calculus Textbook">
-                        </div>
-
-                        <div class="card-body">
-                            <h3 class="h6 fw-bold mb-1">Calculus Textbook</h3>
-
-                            <p class="text-body-secondary small mb-2">
-                                Dimas Rahman
-                            </p>
-
-                            <div class="borrowing-item-footer">
-                                <p class="fw-semibold mb-0">
-                                    Free <span>/ day</span>
-                                </p>
-
-                                <span class="borrowing-status-available">
-                                    Available
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+<div class="row g-3">
+    @forelse ($items as $item)
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                @if ($item->photo)
+                    <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}" class="card-img-top" style="height:180px;object-fit:cover">
+                @endif
+                <div class="card-body">
+                    <span class="badge text-bg-light mb-2">{{ $item->category->name }}</span>
+                    <h3 class="h6 fw-bold mb-1">{{ $item->name }}</h3>
+                    <div class="small text-secondary mb-2">oleh {{ $item->user->name }}</div>
+                    <div class="fw-semibold">{{ $item->priceLabel() }}</div>
+                    <div class="small text-secondary">Deposit: {{ $item->depositLabel() }}</div>
                 </div>
-            </a>
+                <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <span class="badge {{ $item->is_available ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        {{ $item->is_available ? 'Available' : 'Not available' }}
+                    </span>
+                    <a href="{{ route('borrowing.show', $item) }}" class="btn btn-success btn-sm">Detail</a>
+                </div>
+            </div>
+        </div>
+    @empty
+        <p class="text-secondary">Tidak ada barang yang cocok.</p>
+    @endforelse
+</div>
+
+<div class="mt-3">{{ $items->links('pagination::bootstrap-5') }}</div>
 
             <div class="row mt-4">
                 <div class="col-12 col-xl-4 ms-xl-auto">
@@ -179,17 +114,40 @@
                                 {{ $activeBorrowings }} ongoing borrowing requests
                             </p>
 
-                            <a
-                                href="{{ route('borrowing.my') }}"
-                                class="btn btn-sm borrowing-active-button w-100"
-                            >
-                                View details
+                           <a href="{{ route('borrowing.my') }}" class="btn btn-sm borrowing-active-button w-100 mb-2">
+                                View my requests
+                            </a>
+                            <a href="{{ route('borrowing.incoming') }}" class="btn btn-sm btn-outline-success w-100">
+                                Incoming requests ({{ $incomingCount }} pending)
                             </a>
                         </div>
                     </section>
                 </div>
             </div>
 
+        </section>
+
+        {{-- ===== Barang milik user yang login ===== --}}
+        <section class="mt-5">
+            <h2 class="h5 fw-bold mb-3">My Items</h2>
+            @forelse ($myItems as $myItem)
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <a href="{{ route('borrowing.show', $myItem) }}" class="text-decoration-none fw-semibold">{{ $myItem->name }}</a>
+                        <div class="small text-secondary">{{ $myItem->priceLabel() }}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('borrowing.edit', $myItem) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+                        <form method="POST" action="{{ route('borrowing.destroy', $myItem) }}" onsubmit="return confirm('Hapus barang ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <p class="text-secondary">You have not listed any items yet. <a href="{{ route('borrowing.create') }}">List one now</a></p>
+            @endforelse
         </section>
     </div>
 </x-layouts.user>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\ExchangeRequestController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\SkillReviewController;
@@ -32,13 +33,19 @@ Route::middleware(['auth'])->group(function () {
     Route::post('exchange-requests/{exchangeRequest}/reviews', [SkillReviewController::class, 'store'])->name('exchange-reviews.store');
     Route::patch('exchange-sessions/{session}/confirm', [ExchangeRequestController::class, 'confirmCompletion'])->name('exchange-sessions.confirm');
 
-    // ===== Borrowing =====
+// ===== Borrowing =====
     Route::get('borrowing', [BorrowingController::class, 'index'])->name('borrowing.index');
     Route::get('borrowing/create', [BorrowingController::class, 'create'])->name('borrowing.create');
-    Route::get('borrowing/my', [BorrowingController::class, 'myBorrowings'])->name('borrowing.my');
-    Route::post('borrowing/{id}/request', [BorrowingController::class, 'storeRequest'])->whereNumber('id')->name('borrowing.submit');
-    Route::get('borrowing/{id}/request', [BorrowingController::class, 'request'])->whereNumber('id')->name('borrowing.request');
-    Route::get('borrowing/{id}', [BorrowingController::class, 'show'])->whereNumber('id')->name('borrowing.show');
+    Route::post('borrowing', [BorrowingController::class, 'store'])->name('borrowing.store');
+    Route::get('borrowing/my', [BorrowRequestController::class, 'mine'])->name('borrowing.my');
+    Route::get('borrowing/incoming', [BorrowRequestController::class, 'incoming'])->name('borrowing.incoming');
+    Route::get('borrowing/{item}', [BorrowingController::class, 'show'])->name('borrowing.show');
+    Route::get('borrowing/{item}/edit', [BorrowingController::class, 'edit'])->name('borrowing.edit');
+    Route::put('borrowing/{item}', [BorrowingController::class, 'update'])->name('borrowing.update');
+    Route::delete('borrowing/{item}', [BorrowingController::class, 'destroy'])->name('borrowing.destroy');
+    Route::get('borrowing/{item}/request', [BorrowRequestController::class, 'create'])->name('borrowing.request');
+    Route::post('borrowing/{item}/request', [BorrowRequestController::class, 'store'])->name('borrowing.submit');
+    Route::patch('borrow-requests/{borrowRequest}/{action}', [BorrowRequestController::class, 'update'])->whereIn('action', array_keys(\App\Models\BorrowRequest::ACTIONS))->name('borrow-requests.update');
 
     //===== Profile =====
     Route::get('profile', [ProfileController::class, 'show'])->name('profile');
