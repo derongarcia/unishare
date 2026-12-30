@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\SkillController as AdminSkillController;
+use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\BorrowReviewController;
 use App\Http\Controllers\BorrowingController;
@@ -68,11 +72,27 @@ Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard'
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
+
+// ==== Admin ====
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('skills', [AdminSkillController::class, 'index'])->name('skills.index');
+    Route::patch('skills/{skill}/toggle', [AdminSkillController::class, 'toggle'])->name('skills.toggle');
+    Route::delete('skills/{skill}', [AdminSkillController::class, 'destroy'])->name('skills.destroy');
+
+    Route::get('items', [AdminItemController::class, 'index'])->name('items.index');
+    Route::patch('items/{item}/toggle', [AdminItemController::class, 'toggle'])->name('items.toggle');
+    Route::delete('items/{item}', [AdminItemController::class, 'destroy'])->name('items.destroy');
+
+    Route::resource('categories', AdminCategoryController::class)->except(['create', 'show']);
     });
 
 require __DIR__.'/auth.php';
