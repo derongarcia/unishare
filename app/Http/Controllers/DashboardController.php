@@ -11,7 +11,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        
+
         // Skill exchange aktif
         $activeExchanges = ExchangeRequest::where('status', 'accepted')
             ->where(function ($q) use ($user) {
@@ -23,11 +23,11 @@ class DashboardController extends Controller
         // Pinjaman yang sedang berjalan (sudah diterima / sedang dipakai)
         $ongoingBorrows = $user->borrowRequests()
             ->with('item')
-            ->whereIn('status', ['accepted', 'active'])
+            ->whereIn('status', ['accepted', 'active', 'returned'])
             ->orderBy('end_date')
             ->get();
 
-        $borrowedCount = $ongoingBorrows->where('status', 'active')->count();
+        $borrowedCount = $ongoingBorrows->count();
 
         // Biaya sewa bulan ini (sama dengan "Pengeluaran" di halaman Transactions)
         $monthSpending = $user->transactions()

@@ -4,9 +4,10 @@ $menus = [
 ['label' => 'Users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*'],
 ['label' => 'Skills', 'route' => 'admin.skills.index', 'pattern' => 'admin.skills.*'],
 ['label' => 'Items', 'route' => 'admin.items.index', 'pattern' => 'admin.items.*'],
-['label' => 'Borrowing', 'route' => 'admin.borrowing.index', 'pattern' => 'admin.borowwing.*'],
+['label' => 'Categories', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*'],
+['label' => 'Borrowing', 'route' => 'admin.borrowings.index', 'pattern' => 'admin.borrowings.*'],
 ['label' => 'Transactions', 'route' => 'admin.transactions.index', 'pattern' => 'admin.transactions.*'],
-['label' => 'Reports', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports*'],
+['label' => 'Reports', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*'],
 ];
 @endphp
 

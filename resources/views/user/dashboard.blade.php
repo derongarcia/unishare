@@ -33,7 +33,7 @@
                 <div class="card-body">
                     <div class="small text-body-secondary">Borrowed Items</div>
                     <div class="fs-4 fw-bold">{{ $borrowedCount }}</div>
-                    <div class="small text-body-secondary">currently</div>
+                    <div class="small text-body-secondary">ongoing</div>
                 </div>
             </a>
         </div>
@@ -93,7 +93,11 @@
                         <div class="rounded px-3 py-2 mb-2 {{ $isDueSoon ? 'bg-warning-subtle' : '' }}">
                             <div class="fw-semibold">{{ $borrow->item->name }}</div>
                             <div class="small {{ $isDueSoon ? 'text-primary' : 'text-body-secondary' }}">
-                                @if ($borrow->isOverdue())
+                                @if ($borrow->status === 'returned')
+                                    Menunggu konfirmasi pemilik
+                                @elseif ($borrow->status === 'accepted')
+                                    Diterima · ambil {{ $borrow->start_date->format('d M') }}
+                                @elseif ($borrow->isOverdue())
                                     Terlambat sejak {{ $borrow->end_date->format('d M') }}
                                 @elseif ($borrow->end_date->isToday())
                                     Kembalikan hari ini

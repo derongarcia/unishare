@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\SkillController as AdminSkillController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\BorrowingController as AdminBorrowingController;
+use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\BorrowReviewController;
 use App\Http\Controllers\BorrowingController;
@@ -93,6 +96,14 @@ Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::delete('items/{item}', [AdminItemController::class, 'destroy'])->name('items.destroy');
 
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show']);
+
+    Route::get('borrowings', [AdminBorrowingController::class, 'index'])->name('borrowings.index');
+    Route::get('borrowings/{borrowRequest}', [AdminBorrowingController::class, 'show'])->name('borrowings.show');
+
+    Route::get('transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
+
+    Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [AdminReportController::class, 'export'])->name('reports.export');
     });
 
 require __DIR__.'/auth.php';
