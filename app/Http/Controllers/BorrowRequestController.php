@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BorrowRequest;
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 
 class BorrowRequestController extends Controller
@@ -84,9 +85,40 @@ class BorrowRequestController extends Controller
         }
 
         $newStatus = BorrowRequest::ACTIONS[$action]['to'];
-        $borrowRequest->update(['status' => $newStatus]);
+
+        // status & catatan uang harus berhasil bersamaan, atau gagal bersamaan
+        DB::transaction(function () use ($borrowRequest, $action, $newStatus) {
+            $borrowRequest->update(['status' => $newStatus]);
+            $this->recordTransactions($borrowRequest, $action);
+        });
 
         return back()->with('success', 'Status berubah menjadi ' . ucfirst($newStatus) . '.');
+    }
+
+    private function recordTransactions(BorrowRequest $borrow, string $action):void{
+        $itemName = $borrow->item->name;
+
+        if($action === 'handover'){
+            $rows = [
+                ['user_id' => $borrow->borrower_id, 'type' => 'payment', 'direction' => 'out', 
+                'amount' => $borrow->total_price, 'description' => "sewa {$itemName} ({$borrow->days} hari)"],
+                ['user_id' => $borrow->item->user_id, 'type' => 'income', 'direction' => 'in', 
+                'amount' => $borrow->total_price, 'description' => "Pendapatan sewa {$itemName}"],
+            ];
+
+            if ($borrow->deposit > 0){
+                $rows[] = ['user_id' => $borrow->borrower_id, 'type' => 'deposit', 'direction' => 'out',
+                'amount' => $borrow->deposit, 'description' => "Deposit {$itemName}"];
+            }
+            $borrow->transactions()->createMany($rows);
+        }
+
+        if ($action === 'complete' && $borrow->deposit > 0){
+            $borrow->transactions()->create([
+                'user_id' => $borrow->borrower_id, 'type' => 'refund', 'direction' => 'in',
+                'amount' => $borrow->deposit, 'description' => "Pengembalian Deposit {$itemName}",
+            ]);
+        }
     }
 
     private function ensureCanRequest(Item $item): void
