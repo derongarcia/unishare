@@ -18,8 +18,10 @@ class ProfileController extends Controller
         
         $skills = $user->skills()->where('is_active', true)->latest()->get();
         $skillsToLearn = $skills->pluck('skill_to_learn')->filter()->unique()->values();
-        $reviews = $user->receivedReviews()->with('reviewer')->latest()->get();
-
+        $skillReviews = $user->receivedReviews()->with('reviewer')->get();
+        $BorrowReviews = $user->receivedBorrowReviews()->with('reviewer')->get();
+        
+        $reviews = $skillReviews->concat($BorrowReviews)->sortByDesc('created_at')->values();
         $averageRating = $reviews->avg('rating');
         $totalReviews = $reviews->count();
 

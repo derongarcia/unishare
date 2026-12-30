@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\BorrowReviewController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\ExchangeRequestController;
@@ -47,6 +48,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('borrowing/{item}/request', [BorrowRequestController::class, 'create'])->name('borrowing.request');
     Route::post('borrowing/{item}/request', [BorrowRequestController::class, 'store'])->name('borrowing.submit');
     Route::patch('borrow-requests/{borrowRequest}/{action}', [BorrowRequestController::class, 'update'])->whereIn('action', array_keys(\App\Models\BorrowRequest::ACTIONS))->name('borrow-requests.update');
+    Route::post('borrow-requests/{borrowRequest}/reviews', [BorrowReviewController::class, 'store'])->name('borrow-reviews.store');
 
     //===== Profile =====
     Route::get('profile', [ProfileController::class, 'show'])->name('profile');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\ItemCategory;
+use App\Models\BorrowReview;
 use App\Models\BorrowRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -83,7 +84,14 @@ class BorrowingController extends Controller
         $item->load(['user.profile', 'category']);
         $isOwner = $item->user_id === auth()->id();
 
-        return view('user.borrowing.show', compact('item', 'isOwner'));
+       //isi review dari barang tertentu
+        $reviews = BorrowReview::with('reviewer')
+        ->whereHas('borrowRequest', fn ($q) => $q->where('item_id', $item->id))
+        ->where('reviewee_id', $item->user_id)
+        ->latest()
+        ->get();
+
+        return view('user.borrowing.show', compact('item', 'isOwner', 'reviews'));
     }
 
     // ===== Edit / hapus (hanya pemilik) =====

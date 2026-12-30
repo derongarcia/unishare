@@ -57,15 +57,14 @@ class BorrowRequestController extends Controller
     //request yang dikirim oleh peminjam
     public function mine()
     {
-        $borrows = auth()->user()->borrowRequests()->with('item.user')->latest()->get();
-
+        $borrows = auth()->user()->borrowRequests()->with(['item.user', 'reviews'])->latest()->get();
         return view('user.borrowing.my-borrowings', compact('borrows'));
     }
 
     // Request yang masuk ke pemilik barang
     public function incoming()
     {
-        $borrows = BorrowRequest::with(['item', 'borrower'])
+        $borrows = BorrowRequest::with(['item', 'borrower', 'reviews'])
             ->whereHas('item', fn ($query) => $query->where('user_id', auth()->id()))
             ->latest()
             ->get();

@@ -78,6 +78,10 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasMany(SkillReview::class, 'reviewee_id');
     }
 
+        public function receivedBorrowReviews(): HasMany{
+            return $this->hasMany(BorrowReview::class, 'reviewee_id');
+        }
+
     public function isAdmin():bool{
         return $this->role === 'admin';
     }
@@ -86,18 +90,16 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasOne(Profile::class);
     }
 
-    public function items(): HasMany
-    {
+    public function items(): HasMany{
         return $this->hasMany(Item::class);
     }
 
-    public function borrowRequests(): HasMany
-    {
+    public function borrowRequests(): HasMany{
         return $this->hasMany(BorrowRequest::class, 'borrower_id');
     }
 
-    public function transactions(): HasMany
-    {
+    public function transactions(): HasMany{
         return $this->hasMany(Transaction::class);
     }
+
 }
